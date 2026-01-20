@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>自由落体实验仿真</title>
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* 实验页面特有样式 */
+        .experiment-container {
+            padding: 100px 0 50px;
+        }
+        
+        .experiment-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .experiment-title {
+            font-size: 2.5rem;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+        
+        .experiment-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+        }
+        
+        .simulation-area {
+            background-color: white;
+            border-radius: var(--border-radius);
+            padding: 30px;
+            box-shadow: var(--box-shadow);
+        }
+        
+        .canvas-container {
+            position: relative;
+            width: 100%;
+            height: 400px;
+            background-color: #f0f0f0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+        
+        #freefallCanvas {
+            width: 100%;
+            height: 100%;
+        }
+        
+        .control-panel {
+            background-color: white;
+            border-radius: var(--border-radius);
+            padding: 30px;
+            box-shadow: var(--box-shadow);
+        }
+        
+        .control-group {
+            margin-bottom: 25px;
+        }
+        
+        .control-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--dark-color);
+        }
+        
+        .control-input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+        
+        .control-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+        
+        .control-value {
+            display: inline-block;
+            margin-left: 10px;
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+        
+        .btn-experiment {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .btn-start {
+            background-color: var(--success-color);
+            color: white;
+        }
+        
+        .btn-reset {
+            background-color: #6c757d;
+            color: white;
+        }
+        
+        .btn-download {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .btn-experiment:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--box-shadow);
+        }
+        
+        .data-panel {
+            background-color: white;
+            border-radius: var(--border-radius);
+            padding: 30px;
+            box-shadow: var(--box-shadow);
+            grid-column: span 2;
+            margin-top: 30px;
+        }
+        
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        .data-table th,
+        .data-table td {
+            padding: 15px;
+            text-align: center;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        .data-table th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+        }
+        
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--primary-color);
+            text-decoration: none;
+            margin-bottom: 20px;
+            font-weight: 500;
+        }
+        
+        .back-link:hover {
+            color: var(--secondary-color);
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 992px) {
+            .experiment-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .data-panel {
+                grid-column: span 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar">
+        <div class="container">
+            <a href="../index.html" class="logo">
+                <i class="fas fa-atom"></i>
+                <span>物理实验仿真平台</span>
+            </a>
+            <a href="../index.html" class="back-link">
+                <i class="fas fa-arrow-left"></i> 返回实验中心
+            </a>
+        </div>
+    </nav>
+
+    <!-- 实验内容 -->
+    <div class="experiment-container container">
+        <div class="experiment-header">
+            <h1 class="experiment-title">自由落体运动研究</h1>
+            <p>探究物体在重力作用下的运动规律，测量重力加速度</p>
+        </div>
+        
+        <div class="experiment-content">
+            <!-- 仿真区域 -->
+            <div class="simulation-area">
+                <h2><i class="fas fa-desktop"></i> 实验仿真</h2>
+                <div class="canvas-container">
+                    <canvas id="freefallCanvas"></canvas>
+                </div>
+                <div class="simulation-info">
+                    <p><strong>实验说明：</strong>小球从指定高度自由下落，观察其运动轨迹并记录数据。</p>
+                </div>
+            </div>
+            
+            <!-- 控制面板 -->
+            <div class="control-panel">
+                <h2><i class="fas fa-sliders-h"></i> 实验控制</h2>
+                
+                <div class="control-group">
+                    <label class="control-label">
+                        下落高度：<span id="heightValue" class="control-value">20 m</span>
+                    </label>
+                    <input type="range" id="heightSlider" class="control-input" 
+                           min="5" max="50" value="20" step="1">
+                </div>
+                
+                <div class="control-group">
+                    <label class="control-label">
+                        重力加速度：<span id="gravityValue" class="control-value">9.8 m/s²</span>
+                    </label>
+                    <input type="range" id="gravitySlider" class="control-input" 
+                           min="1" max="20" value="9.8" step="0.1">
+                </div>
+                
+                <div class="control-group">
+                    <label class="control-label">
+                        小球质量：<span id="massValue" class="control-value">1 kg</span>
+                    </label>
+                    <input type="range" id="massSlider" class="control-input" 
+                           min="0.1" max="5" value="1" step="0.1">
+                </div>
+                
+                <div class="control-group">
+                    <label class="control-label">
+                        空气阻力系数：<span id="dragValue" class="control-value">0.1</span>
+                    </label>
+                    <input type="range" id="dragSlider" class="control-input" 
+                           min="0" max="0.5" value="0.1" step="0.01">
+                </div>
+                
+                <div class="button-group">
+                    <button id="startBtn" class="btn-experiment btn-start">
+                        <i class="fas fa-play-circle"></i> 开始实验
+                    </button>
+                    <button id="resetBtn" class="btn-experiment btn-reset">
+                        <i class="fas fa-redo"></i> 重置
+                    </button>
+                    <button id="downloadBtn" class="btn-experiment btn-download">
+                        <i class="fas fa-download"></i> 下载数据
+                    </button>
+                </div>
+            </div>
+            
+            <!-- 数据面板 -->
+            <div class="data-panel">
+                <h2><i class="fas fa-chart-line"></i> 实验数据</h2>
+                
+                <div class="real-time-data">
+                    <h3>实时数据</h3>
+                    <div class="data-grid">
+                        <div class="data-item">
+                            <span class="data-label">下落时间：</span>
+                            <span id="timeValue" class="data-value">0.00 s</span>
+                        </div>
+                        <div class="data-item">
+                            <span class="data-label">下落距离：</span>
+                            <span id="distanceValue" class="data-value">0.00 m</span>
+                        </div>
+                        <div class="data-item">
+                            <span class="data-label">瞬时速度：</span>
+                            <span id="velocityValue" class="data-value">0.00 m/s</span>
+                        </div>
+                        <div class="data-item">
+                            <span class="data-label">动能：</span>
+                            <span id="kineticEnergy" class="data-value">0.00 J</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <h3 style="margin-top: 30px;">数据记录表</h3>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>实验次数</th>
+                            <th>高度 (m)</th>
+                            <th>时间 (s)</th>
+                            <th>末速度 (m/s)</th>
+                            <th>重力加速度 (m/s²)</th>
+                            <th>误差 (%)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="dataTableBody">
+                        <!-- 数据将通过JavaScript动态添加 -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- 实验步骤说明 -->
+    <div class="container" style="margin-bottom: 50px;">
+        <div class="card" style="background-color: #f8f9fa; padding: 30px; border-radius: var(--border-radius);">
+            <h3><i class="fas fa-list-ol"></i> 实验步骤</h3>
+            <ol style="line-height: 2; margin-top: 15px;">
+                <li>使用滑块设置实验参数（高度、重力加速度等）</li>
+                <li>点击"开始实验"按钮，观察小球自由下落过程</li>
+                <li>记录实验数据，包括下落时间、末速度等</li>
+                <li>重复实验，改变参数，比较不同条件下的运动规律</li>
+                <li>分析数据，计算重力加速度并评估实验误差</li>
+                <li>点击"下载数据"保存实验记录</li>
+            </ol>
+            
+            <h3 style="margin-top: 30px;"><i class="fas fa-lightbulb"></i> 实验原理</h3>
+            <p>自由落体运动是指物体仅在重力作用下从静止开始下落的运动。在忽略空气阻力的情况下，自由落体运动是初速度为零的匀加速直线运动。</p>
+            <p><strong>计算公式：</strong></p>
+            <ul>
+                <li>下落时间：\( t = \sqrt{\frac{2h}{g}} \)</li>
+                <li>末速度：\( v = gt = \sqrt{2gh} \)</li>
+                <li>下落距离：\( h = \frac{1}{2}gt^2 \)</li>
+            </ul>
+        </div>
+    </div>
+
+    <script src="freefall.js"></script>
+</body>
+</html>
